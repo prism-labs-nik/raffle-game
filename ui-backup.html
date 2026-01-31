@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎟️ Raffle Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    h1 { color: #333; font-size: 32px; margin-bottom: 10px; }
+    .subtitle { color: #666; font-size: 14px; }
+    .icon { font-size: 60px; margin-bottom: 10px; }
+    .section { margin-bottom: 25px; }
+    .section-title {
+      color: #667eea;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .status {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 15px;
+      display: none;
+    }
+    .status.info { background: #e3f2fd; color: #1976d2; display: block; }
+    .status.success { background: #e8f5e9; color: #388e3c; display: block; }
+    .status.error { background: #ffebee; color: #d32f2f; display: block; }
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    input:focus { outline: none; border-color: #667eea; }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 15px;
+      padding: 12px 0;
+      border-top: 1px solid #eee;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: #999; text-transform: uppercase; }
+    .stat-value { font-size: 16px; color: #667eea; font-weight: 600; margin-top: 3px; }
+    .loading {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    
+    .countdown {
+      font-size: 48px;
+      font-weight: 700;
+      color: #667eea;
+      text-align: center;
+      margin: 20px 0;
+      font-family: 'Courier New', monospace;
+      animation: pulse 1s infinite;
+    }
+    
+    .countdown-label {
+      font-size: 12px;
+      color: #999;
+      text-align: center;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .prize-calculator {
+      background: #f0f4ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .calculator-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .calculator-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin: 6px 0;
+      color: #333;
+    }
+
+    .calculator-row.highlight {
+      font-weight: 600;
+      padding: 8px;
+      background: white;
+      border-radius: 6px;
+      margin: 10px 0;
+      color: #667eea;
+    }
+
+    .quick-buy {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .quick-btn {
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+      color: #667eea;
+    }
+
+    .quick-btn:hover {
+      background: #f8f9fa;
+      border-color: #667eea;
+    }
+
+    .odds-display {
+      background: #fff3e0;
+      border-left: 4px solid #ff9800;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">🎟️</div>
+      <h1>Raffle Game</h1>
+      <div class="subtitle">Buy tickets, win daily draws</div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="section">
+      <div class="section-title">Wallet</div>
+      <button id="connectBtn" class="btn btn-primary" onclick="connectWallet()">
+        Connect MetaMask
+      </button>
+      <div id="walletInfo" style="display: none; padding: 12px 16px; background: #f8f9fa; border-radius: 8px; font-size: 12px; margin-top: 10px;">
+        <div style="color: #999; margin-bottom: 4px;">Connected</div>
+        <div id="walletAddress" style="color: #333; font-weight: 600; word-break: break-all; font-size: 11px;"></div>
+        <div style="color: #999; margin-top: 8px; margin-bottom: 4px;">Balance</div>
+        <div id="walletBalance" style="color: #333; font-weight: 600;"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="countdown-label">Draw In:</div>
+      <div class="countdown" id="countdown">--:--:--</div>
+      
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Tickets</div>
+          <div id="ticketsSold" class="stat-value">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pot</div>
+          <div id="potValue" class="stat-value">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="odds-display">
+        📊 <strong>Your Odds:</strong> <span id="oddsPercent">0%</span> chance to win (1 in <span id="oddsRatio">1</span>)
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Buy Tickets</div>
+      
+      <div class="quick-buy">
+        <button class="quick-btn" onclick="setTicketAmount('0.001')">1 Ticket</button>
+        <button class="quick-btn" onclick="setTicketAmount('0.01')">10 Tickets</button>
+        <button class="quick-btn" onclick="setTicketAmount('0.05')">50 Tickets</button>
+        <button class="quick-btn" onclick="setTicketAmount('0.1')">100 Tickets</button>
+      </div>
+      
+      <input type="number" id="ticketAmount" placeholder="0.001" min="0.001" step="0.001" value="0.001">
+      
+      <div class="prize-calculator">
+        <div class="calculator-label">If you win:</div>
+        <div class="calculator-row">
+          <span>Pot (70% of total):</span>
+          <span id="potReward">0 ETH</span>
+        </div>
+        <div class="calculator-row highlight">
+          Your Expected Return: <span id="expectedReturn">0 ETH</span>
+        </div>
+      </div>
+      
+      <button id="buyBtn" class="btn btn-primary" onclick="buyTickets()" disabled>
+        Buy Tickets
+      </button>
+    </div>
+
+    <div class="footer">
+      Contract: 0x3E088a0B59CC4BeE9B42Bb1cDeaA0ED81a855633
+    </div>
+  </div>
+
+  <script>
+    const CONTRACT_ADDR = "0x3E088a0B59CC4BeE9B42Bb1cDeaA0ED81a855633";
+    const ABI = [
+      "function buyTicket() payable returns ()",
+      "function getStats() view returns (uint256 _ticketsSold, uint256 _potBalance, uint256 _blocksUntilDraw, bool _active, uint256 _totalRaffles, uint256 _totalTickets, uint256 _totalPot)"
+    ];
+
+    let signer = null;
+    let contract = null;
+    let lastStats = null;
+    let countdownInterval = null;
+
+    function setTicketAmount(eth) {
+      document.getElementById("ticketAmount").value = eth;
+      updatePrizeCalc();
+    }
+
+    function updatePrizeCalc() {
+      const amount = parseFloat(document.getElementById("ticketAmount").value) || 0;
+      const ticketsSold = parseInt(document.getElementById("ticketsSold").textContent) || 0;
+      const potSize = parseFloat(document.getElementById("potValue").textContent) || 0;
+      
+      if (ticketsSold === 0 || amount === 0) {
+        document.getElementById("potReward").textContent = "0 ETH";
+        document.getElementById("expectedReturn").textContent = "0 ETH";
+        document.getElementById("oddsPercent").textContent = "0%";
+        document.getElementById("oddsRatio").textContent = "1";
+        return;
+      }
+      
+      // Calculate your tickets
+      const myTickets = Math.round(amount / 0.001);
+      const totalTickets = ticketsSold + myTickets;
+      const odds = ((myTickets / totalTickets) * 100).toFixed(2);
+      const expectedReward = (potSize * 0.7 * (myTickets / totalTickets)).toFixed(4);
+      
+      document.getElementById("potReward").textContent = (potSize * 0.7).toFixed(4) + " ETH";
+      document.getElementById("expectedReturn").textContent = expectedReward + " ETH";
+      document.getElementById("oddsPercent").textContent = odds + "%";
+      document.getElementById("oddsRatio").textContent = Math.round(totalTickets / myTickets);
+    }
+
+    function updateCountdown() {
+      if (!lastStats) return;
+      
+      const blocksRemaining = parseInt(lastStats._blocksUntilDraw);
+      const seconds = blocksRemaining * 12; // Roughly 12 seconds per Base block
+      
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const secs = seconds % 60;
+      
+      document.getElementById("countdown").textContent = 
+        String(hours).padStart(2, '0') + ':' +
+        String(minutes).padStart(2, '0') + ':' +
+        String(secs).padStart(2, '0');
+    }
+
+    function startCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(updateCountdown, 1000);
+      updateCountdown();
+    }
+
+    async function connectWallet() {
+      try {
+        if (typeof ethers === 'undefined') {
+          showStatus("Loading libraries...", "info");
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          if (typeof ethers === 'undefined') {
+            showStatus("Failed to load ethers.js", "error");
+            return;
+          }
+        }
+
+        if (!window.ethereum) {
+          showStatus("MetaMask not installed", "error");
+          return;
+        }
+
+        const provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        contract = new ethers.Contract(CONTRACT_ADDR, ABI, signer);
+
+        const address = await signer.getAddress();
+        const balance = await provider.getBalance(address);
+
+        document.getElementById("walletAddress").textContent = address;
+        document.getElementById("walletBalance").textContent = ethers.formatEther(balance) + " ETH";
+        document.getElementById("walletInfo").style.display = "block";
+        document.getElementById("connectBtn").textContent = "✓ Connected";
+        document.getElementById("connectBtn").disabled = true;
+        document.getElementById("buyBtn").disabled = false;
+
+        showStatus("Wallet connected!", "success");
+        await refreshStats();
+      } catch (error) {
+        showStatus("Failed: " + error.message, "error");
+      }
+    }
+
+    async function buyTickets() {
+      if (!signer || !contract) {
+        showStatus("Connect wallet first", "error");
+        return;
+      }
+
+      try {
+        const amount = document.getElementById("ticketAmount").value;
+        if (!amount || parseFloat(amount) < 0.001) {
+          showStatus("Minimum is 0.001 ETH", "error");
+          return;
+        }
+
+        // Validate number
+        if (isNaN(parseFloat(amount))) {
+          showStatus("Invalid amount", "error");
+          return;
+        }
+
+        // Check balance
+        const balance = await ethers.provider.getBalance(await signer.getAddress());
+        const amountWei = ethers.parseEther(amount);
+        if (balance < amountWei) {
+          showStatus("Insufficient balance. Need " + amount + " ETH + gas", "error");
+          return;
+        }
+
+        document.getElementById("buyBtn").disabled = true;
+        document.getElementById("buyBtn").innerHTML = '<div class="loading"></div> Buying...';
+        showStatus("Confirm in MetaMask...", "info");
+
+        const tx = await contract.buyTicket({
+          value: ethers.parseEther(amount)
+        });
+
+        showStatus("Waiting for confirmation...", "info");
+        await tx.wait();
+
+        showStatus("Success! Tickets purchased.", "success");
+        await refreshStats();
+      } catch (error) {
+        showStatus("Failed: " + error.message, "error");
+      } finally {
+        document.getElementById("buyBtn").disabled = false;
+        document.getElementById("buyBtn").innerHTML = "Buy Tickets";
+      }
+    }
+
+    async function refreshStats() {
+      if (!contract) return;
+      try {
+        const stats = await contract.getStats();
+        lastStats = stats;
+        document.getElementById("ticketsSold").textContent = stats._ticketsSold.toString();
+        document.getElementById("potValue").textContent = ethers.formatEther(stats._potBalance) + " ETH";
+        updatePrizeCalc();
+        startCountdown();
+      } catch (error) {
+        console.error("Stats error:", error);
+      }
+    }
+
+    function showStatus(message, type) {
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = message;
+      statusEl.className = "status " + type;
+    }
+
+    // Add input listener for prize calc
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("ticketAmount").addEventListener("input", updatePrizeCalc);
+    });
+  </script>
+</body>
+</html>
