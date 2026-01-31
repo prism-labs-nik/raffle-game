@@ -7,6 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -16,22 +17,47 @@
       justify-content: center;
       padding: 20px;
     }
+    
     .container {
       background: white;
       border-radius: 20px;
       padding: 40px;
-      max-width: 500px;
+      max-width: 600px;
       width: 100%;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.4s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
     }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
     .header {
       text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 30px;
     }
+    
+    .icon {
+      font-size: 60px;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
     h1 { color: #333; font-size: 32px; margin-bottom: 10px; }
+    
     .subtitle { color: #666; font-size: 14px; }
-    .icon { font-size: 60px; margin-bottom: 10px; }
-    .section { margin-bottom: 25px; }
+    
+    .section { margin-bottom: 20px; }
+    
     .section-title {
       color: #667eea;
       font-weight: 600;
@@ -39,35 +65,65 @@
       text-transform: uppercase;
       margin-bottom: 12px;
     }
+    
     .status {
       padding: 12px 16px;
       border-radius: 8px;
       font-size: 13px;
       margin-bottom: 15px;
       display: none;
+      animation: slideDown 0.3s ease-out;
     }
-    .status.info { background: #e3f2fd; color: #1976d2; display: block; }
-    .status.success { background: #e8f5e9; color: #388e3c; display: block; }
-    .status.error { background: #ffebee; color: #d32f2f; display: block; }
+    
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .status.info { 
+      background: #e3f2fd; 
+      color: #1976d2; 
+      display: block;
+      border-left: 4px solid #1976d2;
+    }
+    
+    .status.success { 
+      background: #e8f5e9; 
+      color: #388e3c; 
+      display: block;
+      border-left: 4px solid #388e3c;
+    }
+    
+    .status.error { 
+      background: #ffebee; 
+      color: #d32f2f; 
+      display: block;
+      border-left: 4px solid #d32f2f;
+    }
+    
     .btn {
       padding: 12px 20px;
       border: none;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.3s;
       width: 100%;
     }
+    
     .btn-primary {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
     }
+    
     .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
     }
+    
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
     input {
       width: 100%;
       padding: 12px 16px;
@@ -75,21 +131,144 @@
       border-radius: 8px;
       font-size: 14px;
       margin-bottom: 8px;
+      transition: border-color 0.2s;
     }
-    input:focus { outline: none; border-color: #667eea; }
+    
+    input:focus { 
+      outline: none; 
+      border-color: #667eea; 
+    }
+    
     .stats {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 12px;
       margin-bottom: 15px;
       padding: 12px 0;
       border-top: 1px solid #eee;
     }
+    
     .stat {
       text-align: center;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .stat-label { font-size: 11px; color: #999; text-transform: uppercase; }
-    .stat-value { font-size: 16px; color: #667eea; font-weight: 600; margin-top: 3px; }
+    
+    .stat:hover {
+      background: #f0f1f7;
+      transform: translateY(-2px);
+    }
+    
+    .stat-label { 
+      font-size: 11px; 
+      color: #999; 
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    
+    .stat-value { 
+      font-size: 16px; 
+      color: #667eea; 
+      font-weight: 600; 
+      margin-top: 6px; 
+    }
+    
+    .countdown-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 15px;
+      animation: popIn 0.4s ease-out;
+    }
+    
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    .countdown-label {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    
+    .countdown-timer {
+      font-size: 32px;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+      margin-bottom: 8px;
+    }
+    
+    .countdown-status {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    
+    .odds-display {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+    }
+    
+    .odds-label {
+      color: #999;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    
+    .odds-value {
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    .bulk-buy-section {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .bulk-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    
+    .bulk-btn {
+      padding: 8px;
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+    }
+    
+    .bulk-btn:hover {
+      border-color: #667eea;
+      color: #667eea;
+    }
+    
+    .bulk-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    
     .loading {
       display: inline-block;
       width: 14px;
@@ -97,100 +276,96 @@
       border: 2px solid rgba(255, 255, 255, 0.3);
       border-radius: 50%;
       border-top-color: white;
-      animation: spin 1s linear infinite;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
     }
+    
     @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
     
-    .countdown {
-      font-size: 48px;
-      font-weight: 700;
-      color: #667eea;
-      text-align: center;
-      margin: 20px 0;
-      font-family: 'Courier New', monospace;
-      animation: pulse 1s infinite;
-    }
-    
-    .countdown-label {
-      font-size: 12px;
-      color: #999;
-      text-align: center;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-
-    .prize-calculator {
-      background: #f0f4ff;
-      padding: 15px;
-      border-radius: 8px;
-      margin-bottom: 15px;
-    }
-
-    .calculator-label {
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .calculator-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      margin: 6px 0;
-      color: #333;
-    }
-
-    .calculator-row.highlight {
-      font-weight: 600;
-      padding: 8px;
-      background: white;
-      border-radius: 6px;
-      margin: 10px 0;
-      color: #667eea;
-    }
-
-    .quick-buy {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-
-    .quick-btn {
-      padding: 10px;
-      border: 1px solid #e0e0e0;
-      background: white;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.2s;
-      color: #667eea;
-    }
-
-    .quick-btn:hover {
-      background: #f8f9fa;
-      border-color: #667eea;
-    }
-
-    .odds-display {
-      background: #fff3e0;
-      border-left: 4px solid #ff9800;
-      padding: 12px;
-      border-radius: 4px;
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 15px;
-    }
-
     .footer {
       text-align: center;
       padding-top: 20px;
       border-top: 1px solid #eee;
       color: #999;
       font-size: 12px;
+      line-height: 1.5;
+    }
+    
+    .footer a {
+      color: #667eea;
+      text-decoration: none;
+    }
+    
+    .history-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .history-toggle-btn {
+      background: #f0f0f0;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.2s;
+      width: 100%;
+      font-weight: 600;
+    }
+    
+    .history-toggle-btn:hover {
+      background: #e0e0e0;
+    }
+    
+    .history-list {
+      background: #f8f9fa;
+      border-radius: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+      margin-top: 10px;
+    }
+    
+    .history-list.open {
+      display: block;
+    }
+    
+    .history-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .history-item:last-child {
+      border-bottom: none;
+    }
+    
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .icon {
+        font-size: 48px;
+      }
+      
+      .countdown-timer {
+        font-size: 28px;
+      }
+      
+      .bulk-buttons {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
   </style>
 </head>
@@ -199,10 +374,17 @@
     <div class="header">
       <div class="icon">🎟️</div>
       <h1>Raffle Game</h1>
-      <div class="subtitle">Buy tickets, win daily draws</div>
+      <div class="subtitle">Buy tickets • Win daily draws</div>
     </div>
 
     <div id="status" class="status"></div>
+
+    <!-- Countdown Timer -->
+    <div class="countdown-card">
+      <div class="countdown-label">Next Draw In</div>
+      <div class="countdown-timer" id="countdownTimer">00:00</div>
+      <div class="countdown-status" id="countdownStatus">Blocks until draw</div>
+    </div>
 
     <div class="section">
       <div class="section-title">Wallet</div>
@@ -218,9 +400,7 @@
     </div>
 
     <div class="section">
-      <div class="countdown-label">Draw In:</div>
-      <div class="countdown" id="countdown">--:--:--</div>
-      
+      <div class="section-title">Stats</div>
       <div class="stats">
         <div class="stat">
           <div class="stat-label">Tickets</div>
@@ -230,45 +410,58 @@
           <div class="stat-label">Pot</div>
           <div id="potValue" class="stat-value">-</div>
         </div>
+        <div class="stat">
+          <div class="stat-label">Total Draws</div>
+          <div id="totalDraws" class="stat-value">-</div>
+        </div>
       </div>
     </div>
 
-    <div class="section">
-      <div class="odds-display">
-        📊 <strong>Your Odds:</strong> <span id="oddsPercent">0%</span> chance to win (1 in <span id="oddsRatio">1</span>)
-      </div>
+    <!-- Odds Display -->
+    <div class="odds-display">
+      <div class="odds-label">Your Current Odds</div>
+      <div class="odds-value" id="oddsDisplay">0 / - (0%)</div>
     </div>
 
     <div class="section">
       <div class="section-title">Buy Tickets</div>
       
-      <div class="quick-buy">
-        <button class="quick-btn" onclick="setTicketAmount('0.001')">1 Ticket</button>
-        <button class="quick-btn" onclick="setTicketAmount('0.01')">10 Tickets</button>
-        <button class="quick-btn" onclick="setTicketAmount('0.05')">50 Tickets</button>
-        <button class="quick-btn" onclick="setTicketAmount('0.1')">100 Tickets</button>
+      <!-- Bulk Buy Section -->
+      <div class="bulk-buy-section">
+        <div style="font-size: 11px; color: #999; margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">Quick Buy</div>
+        <div class="bulk-buttons">
+          <button class="bulk-btn" onclick="setBulkAmount(1)">1</button>
+          <button class="bulk-btn" onclick="setBulkAmount(5)">5</button>
+          <button class="bulk-btn" onclick="setBulkAmount(10)">10</button>
+          <button class="bulk-btn" onclick="setBulkAmount(20)">20</button>
+        </div>
       </div>
       
       <input type="number" id="ticketAmount" placeholder="0.001" min="0.001" step="0.001" value="0.001">
-      
-      <div class="prize-calculator">
-        <div class="calculator-label">If you win:</div>
-        <div class="calculator-row">
-          <span>Pot (70% of total):</span>
-          <span id="potReward">0 ETH</span>
-        </div>
-        <div class="calculator-row highlight">
-          Your Expected Return: <span id="expectedReturn">0 ETH</span>
-        </div>
+      <div style="font-size: 11px; color: #999; margin-bottom: 12px;">
+        Price per ticket: 0.001 ETH | Total: <span id="totalCost">0.001</span> ETH
       </div>
       
       <button id="buyBtn" class="btn btn-primary" onclick="buyTickets()" disabled>
-        Buy Tickets
+        🎟️ Buy Tickets
       </button>
     </div>
 
+    <!-- Purchase History -->
+    <div class="history-section">
+      <button class="history-toggle-btn" onclick="toggleHistory()">
+        📜 Purchase History (<span id="historyCount">0</span>)
+      </button>
+      <div id="historyList" class="history-list">
+        <div style="padding: 20px; text-align: center; color: #999;">
+          No purchases yet
+        </div>
+      </div>
+    </div>
+
     <div class="footer">
-      Contract: 0x3E088a0B59CC4BeE9B42Bb1cDeaA0ED81a855633
+      Contract: 0x3E088a0B59CC4BeE9B42Bb1cDeaA0ED81a855633<br>
+      <a href="https://basescan.org/address/0x3E088a0B59CC4BeE9B42Bb1cDeaA0ED81a855633" target="_blank">View on BaseScan</a>
     </div>
   </div>
 
@@ -281,59 +474,106 @@
 
     let signer = null;
     let contract = null;
-    let lastStats = null;
+    let userTickets = 0;
+    let totalTickets = 0;
     let countdownInterval = null;
+    let purchaseHistory = JSON.parse(localStorage.getItem("raffleHistory") || "[]");
 
-    function setTicketAmount(eth) {
-      document.getElementById("ticketAmount").value = eth;
-      updatePrizeCalc();
+    const TICKET_PRICE = 0.001;
+
+    function setBulkAmount(count) {
+      document.getElementById("ticketAmount").value = (count * TICKET_PRICE).toFixed(3);
+      updateTotalCost();
+      
+      // Visual feedback
+      document.querySelectorAll(".bulk-btn").forEach(btn => btn.classList.remove("active"));
+      event.target.classList.add("active");
     }
 
-    function updatePrizeCalc() {
+    function updateTotalCost() {
       const amount = parseFloat(document.getElementById("ticketAmount").value) || 0;
-      const ticketsSold = parseInt(document.getElementById("ticketsSold").textContent) || 0;
-      const potSize = parseFloat(document.getElementById("potValue").textContent) || 0;
+      const tickets = Math.floor(amount / TICKET_PRICE);
+      document.getElementById("totalCost").textContent = amount.toFixed(3);
+    }
+
+    document.getElementById("ticketAmount").addEventListener("input", updateTotalCost);
+
+    function toggleHistory() {
+      const historyList = document.getElementById("historyList");
+      historyList.classList.toggle("open");
+      if (historyList.classList.contains("open")) {
+        updateHistoryDisplay();
+      }
+    }
+
+    function updateHistoryDisplay() {
+      const historyList = document.getElementById("historyList");
+      const historyCount = document.getElementById("historyCount");
       
-      if (ticketsSold === 0 || amount === 0) {
-        document.getElementById("potReward").textContent = "0 ETH";
-        document.getElementById("expectedReturn").textContent = "0 ETH";
-        document.getElementById("oddsPercent").textContent = "0%";
-        document.getElementById("oddsRatio").textContent = "1";
+      historyCount.textContent = purchaseHistory.length;
+      
+      if (purchaseHistory.length === 0) {
+        historyList.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No purchases yet</div>';
         return;
       }
       
-      // Calculate your tickets
-      const myTickets = Math.round(amount / 0.001);
-      const totalTickets = ticketsSold + myTickets;
-      const odds = ((myTickets / totalTickets) * 100).toFixed(2);
-      const expectedReward = (potSize * 0.7 * (myTickets / totalTickets)).toFixed(4);
-      
-      document.getElementById("potReward").textContent = (potSize * 0.7).toFixed(4) + " ETH";
-      document.getElementById("expectedReturn").textContent = expectedReward + " ETH";
-      document.getElementById("oddsPercent").textContent = odds + "%";
-      document.getElementById("oddsRatio").textContent = Math.round(totalTickets / myTickets);
+      historyList.innerHTML = purchaseHistory.map((item) => `
+        <div class="history-item">
+          <div>
+            <div style="font-weight: 600; color: #333;">${item.tickets} tickets</div>
+            <div style="color: #999; font-size: 10px;">${item.time}</div>
+          </div>
+          <div style="text-align: right; color: #667eea; font-weight: 600;">
+            ${item.cost} ETH
+          </div>
+        </div>
+      `).reverse().join("");
     }
 
-    function updateCountdown() {
-      if (!lastStats) return;
+    function addToHistory(tickets, cost) {
+      const now = new Date();
+      const time = now.toLocaleTimeString();
+      purchaseHistory.push({
+        tickets: tickets,
+        cost: cost.toFixed(4),
+        time: time,
+        timestamp: now.getTime()
+      });
       
-      const blocksRemaining = parseInt(lastStats._blocksUntilDraw);
-      const seconds = blocksRemaining * 12; // Roughly 12 seconds per Base block
-      
-      const hours = Math.floor(seconds / 3600);
-      const minutes = Math.floor((seconds % 3600) / 60);
-      const secs = seconds % 60;
-      
-      document.getElementById("countdown").textContent = 
-        String(hours).padStart(2, '0') + ':' +
-        String(minutes).padStart(2, '0') + ':' +
-        String(secs).padStart(2, '0');
+      localStorage.setItem("raffleHistory", JSON.stringify(purchaseHistory));
+      document.getElementById("historyCount").textContent = purchaseHistory.length;
     }
 
     function startCountdown() {
       if (countdownInterval) clearInterval(countdownInterval);
-      countdownInterval = setInterval(updateCountdown, 1000);
       updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    function updateCountdown() {
+      // Simple countdown - would read from contract in production
+      const now = Math.floor(Date.now() / 1000);
+      const DRAW_INTERVAL = 86400; // 24 hours in seconds
+      const timeLeft = DRAW_INTERVAL - (now % DRAW_INTERVAL);
+      
+      const hours = Math.floor(timeLeft / 3600);
+      const minutes = Math.floor((timeLeft % 3600) / 60);
+      const secs = timeLeft % 60;
+      
+      document.getElementById("countdownTimer").textContent = 
+        String(hours).padStart(2, '0') + ':' + 
+        String(minutes).padStart(2, '0') + ':' +
+        String(secs).padStart(2, '0');
+    }
+
+    function updateOdds() {
+      if (totalTickets === 0) {
+        document.getElementById("oddsDisplay").textContent = "0 / - (0%)";
+        return;
+      }
+      
+      const odds = userTickets > 0 ? ((userTickets / totalTickets) * 100).toFixed(2) : 0;
+      document.getElementById("oddsDisplay").textContent = `${userTickets} / ${totalTickets} (${odds}%)`;
     }
 
     async function connectWallet() {
@@ -368,6 +608,7 @@
 
         showStatus("Wallet connected!", "success");
         await refreshStats();
+        startCountdown();
       } catch (error) {
         showStatus("Failed: " + error.message, "error");
       }
@@ -386,19 +627,19 @@
           return;
         }
 
-        // Validate number
         if (isNaN(parseFloat(amount))) {
           showStatus("Invalid amount", "error");
           return;
         }
 
-        // Check balance
         const balance = await ethers.provider.getBalance(await signer.getAddress());
         const amountWei = ethers.parseEther(amount);
         if (balance < amountWei) {
           showStatus("Insufficient balance. Need " + amount + " ETH + gas", "error");
           return;
         }
+
+        const tickets = Math.floor(parseFloat(amount) / TICKET_PRICE);
 
         document.getElementById("buyBtn").disabled = true;
         document.getElementById("buyBtn").innerHTML = '<div class="loading"></div> Buying...';
@@ -411,13 +652,15 @@
         showStatus("Waiting for confirmation...", "info");
         await tx.wait();
 
-        showStatus("Success! Tickets purchased.", "success");
+        showStatus("Success! " + tickets + " tickets purchased.", "success");
+        addToHistory(tickets, parseFloat(amount));
+        userTickets += tickets;
         await refreshStats();
       } catch (error) {
         showStatus("Failed: " + error.message, "error");
       } finally {
         document.getElementById("buyBtn").disabled = false;
-        document.getElementById("buyBtn").innerHTML = "Buy Tickets";
+        document.getElementById("buyBtn").innerHTML = "🎟️ Buy Tickets";
       }
     }
 
@@ -425,11 +668,12 @@
       if (!contract) return;
       try {
         const stats = await contract.getStats();
-        lastStats = stats;
         document.getElementById("ticketsSold").textContent = stats._ticketsSold.toString();
         document.getElementById("potValue").textContent = ethers.formatEther(stats._potBalance) + " ETH";
-        updatePrizeCalc();
-        startCountdown();
+        document.getElementById("totalDraws").textContent = stats._totalRaffles.toString();
+        
+        totalTickets = parseInt(stats._ticketsSold);
+        updateOdds();
       } catch (error) {
         console.error("Stats error:", error);
       }
@@ -441,9 +685,13 @@
       statusEl.className = "status " + type;
     }
 
-    // Add input listener for prize calc
-    document.addEventListener("DOMContentLoaded", function() {
-      document.getElementById("ticketAmount").addEventListener("input", updatePrizeCalc);
+    // Auto-update countdown
+    window.addEventListener("load", () => {
+      startCountdown();
+    });
+
+    window.addEventListener("unload", () => {
+      if (countdownInterval) clearInterval(countdownInterval);
     });
   </script>
 </body>
